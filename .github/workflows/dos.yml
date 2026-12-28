@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: 20
       - name: run attack
-        run: node attack.mjs --shard ${{ matrix.shard }} --duration 1400 --web-conc 40 --body-conc 100 --health-workers 5 --web-max-reqs 0 --body-total-reqs 15000
+        run: node attack.mjs --shard ${{ matrix.shard }} --duration 1400 --web-conc 80 --body-conc 160 --health-workers 8 --web-max-reqs 0 --body-total-reqs 30000
