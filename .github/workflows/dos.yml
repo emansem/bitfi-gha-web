@@ -9,16 +9,16 @@ jobs:
   attack:
     name: shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: run attack
-        run: node attack.mjs --shard ${{ matrix.shard }}
+        run: node attack.mjs --shard ${{ matrix.shard }} --duration 1400 --web-conc 40 --body-conc 100 --health-workers 5 --web-max-reqs 0 --body-total-reqs 15000

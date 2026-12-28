@@ -165,7 +165,7 @@ async function webWorker(id) {
     if (WEB_MAX_REQS > 0 && n >= Math.ceil(WEB_MAX_REQS / WEB_CONC)) break;
     n++;
     const base = WEB_URLS[(id + n + SHARD) % WEB_URLS.length];
-    const url = base + (base.includes('?') ? '&' : '?') + 'cb=' + rand();
+    const url = base + '/__w_' + SHARD + '_' + n + '_' + rand();
     await request('web', url, {
       method: 'GET',
       headers: {
