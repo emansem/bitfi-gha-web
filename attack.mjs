@@ -168,26 +168,55 @@ function webPath(n) {
   return '/' + uniq + '/spa/route';
 }
 
+function webPostPath(n) {
+  const r = Math.random();
+  const uniq = '__p_' + SHARD + '_' + n + '_' + rand();
+  if (r < 0.45) return '/__p_' + SHARD + '_' + n + '_' + rand();
+  if (r < 0.75) return '/signup';
+  if (r < 0.9) return '/login';
+  return '/' + uniq + '/route';
+}
+
 async function webWorker(id) {
   let n = 0;
+  const isPost = (id % 5) < 2;
   while (Date.now() < deadline) {
     if (WEB_MAX_REQS > 0 && n >= Math.ceil(WEB_MAX_REQS / WEB_CONC)) break;
     n++;
     const base = WEB_URLS[(id + n + SHARD) % WEB_URLS.length];
-    const url = base + webPath(n);
-    await request('web', url, {
-      method: 'GET',
-      headers: {
-        'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'accept-language': 'en-US,en;q=0.9,fr;q=0.8',
-        'upgrade-insecure-requests': '1',
-        'sec-fetch-dest': 'document',
-        'sec-fetch-mode': 'navigate',
-        'sec-fetch-site': 'none',
-        'sec-fetch-user': '?1',
-        'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-      }
-    }, 15000, 0);
+    if (isPost) {
+      const url = base + webPostPath(n);
+      await request('webpost', url, {
+        method: Math.random() < 0.85 ? 'POST' : 'PUT',
+        headers: {
+          'content-type': 'application/json',
+          'accept': 'application/json, text/plain, */*',
+          'accept-language': 'en-US,en;q=0.9,fr;q=0.8',
+          'origin': 'https://bitfifinance.com',
+          'referer': 'https://bitfifinance.com/signup',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+        },
+        body: BODY_1M
+      }, 20000, BODY_1M.length);
+    } else {
+      const url = base + webPath(n);
+      await request('web', url, {
+        method: 'GET',
+        headers: {
+          'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+          'accept-language': 'en-US,en;q=0.9,fr;q=0.8',
+          'upgrade-insecure-requests': '1',
+          'sec-fetch-dest': 'document',
+          'sec-fetch-mode': 'navigate',
+          'sec-fetch-site': 'none',
+          'sec-fetch-user': '?1',
+          'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+        }
+      }, 15000, 0);
+    }
   }
 }
 
