@@ -159,17 +159,32 @@ function startHeartbeat() {
   timers.push(iv);
 }
 
+function webPath(n) {
+  const r = Math.random();
+  const uniq = '__w_' + SHARD + '_' + n + '_' + rand();
+  if (r < 0.4) return '/' + uniq;
+  if (r < 0.72) return '/signup/' + uniq;
+  if (r < 0.9) return '/login/' + uniq;
+  return '/' + uniq + '/spa/route';
+}
+
 async function webWorker(id) {
   let n = 0;
   while (Date.now() < deadline) {
     if (WEB_MAX_REQS > 0 && n >= Math.ceil(WEB_MAX_REQS / WEB_CONC)) break;
     n++;
     const base = WEB_URLS[(id + n + SHARD) % WEB_URLS.length];
-    const url = base + '/__w_' + SHARD + '_' + n + '_' + rand();
+    const url = base + webPath(n);
     await request('web', url, {
       method: 'GET',
       headers: {
-        'accept': 'text/html,application/xhtml+xml',
+        'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'accept-language': 'en-US,en;q=0.9,fr;q=0.8',
+        'upgrade-insecure-requests': '1',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'none',
+        'sec-fetch-user': '?1',
         'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
       }
     }, 15000, 0);
@@ -231,7 +246,14 @@ async function bodyTask() {
   try {
     await request('body', 'https://api.bitfifinance.com' + spec.path, {
       method: spec.method,
-      headers: { 'content-type': 'application/json', 'accept': '*/*' },
+      headers: {
+        'content-type': 'application/json',
+        'accept': 'application/json, text/plain, */*',
+        'origin': 'https://bitfifinance.com',
+        'referer': 'https://bitfifinance.com/signup',
+        'accept-language': 'en-US,en;q=0.9',
+        'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+      },
       body: spec.body
     }, 25000, spec.body.length);
   } finally {
